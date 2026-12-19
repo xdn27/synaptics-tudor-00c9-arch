@@ -1,0 +1,37 @@
+# fprintd that keeps libfprint's persistent device data (the synatlsmoc
+# driver's TLS pairing) across restarts in /var/lib/fprint/0-persistent/.
+# Port of github.com/xdn27/synaptics-tudor-00c9-fedora to Arch.
+# Named fprintd with epoch 1 so extra/fprintd does not replace it on -Syu.
+
+pkgname=fprintd
+pkgver=1.94.5
+pkgrel=2.1
+epoch=1
+pkgdesc="D-Bus service to access fingerprint readers (persistent-data patch for synatlsmoc)"
+url="https://fprint.freedesktop.org/"
+arch=(x86_64)
+license=(GPL-2.0-or-later)
+depends=(dbus glib2 glibc libgcc libfprint-synatlsmoc pam polkit systemd systemd-libs)
+makedepends=(meson glib2-devel)
+groups=(fprint)
+source=("https://gitlab.freedesktop.org/libfprint/fprintd/-/archive/v${pkgver}/fprintd-v${pkgver}.tar.gz"
+        fprintd-persistent-data.patch)
+b2sums=('f6de4dfad6d8a3ad077252061eca8e53efd3dc9e488d20b1d637f277bdda025a8b95da095dac5963a02474cef288cdaec150b92d834def5861f85a4875ff52fc'
+        'c918e2f1d97cc4eb04206efa87e424731915537d4d59f4c9ce578e72195592aff9bcc9ba28e2c054b36e22995584239bb18c7f0b7ede402b8abf50d8865f1d4b')
+
+prepare() {
+  cd "fprintd-v${pkgver}"
+  patch -Np1 -i ../fprintd-persistent-data.patch
+}
+
+build() {
+  arch-meson "fprintd-v${pkgver}" build \
+    -D gtk_doc=false \
+    -D pam_modules_dir=/usr/lib/security
+  meson compile -C build
+}
+
+package() {
+  depends+=(libfprint-2.so)
+  meson install -C build --destdir "$pkgdir"
+}

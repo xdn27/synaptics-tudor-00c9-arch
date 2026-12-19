@@ -1,0 +1,32 @@
+# libfprint with the community synatlsmoc driver (Synaptics Tudor
+# match-on-chip over TLS, e.g. 06cb:00c9 in the HP ENVY x360 13-ar).
+# Port of github.com/xdn27/synaptics-tudor-00c9-fedora to Arch.
+
+pkgname=libfprint-synatlsmoc
+_commit=6e8724c994f73b77b2561bb4fe7b4501aa52c6df
+pkgver=1.94.9.r20261201.6e8724c
+pkgrel=1
+pkgdesc="Library for fingerprint readers, with the synatlsmoc driver (Synaptics 06cb:00c9)"
+url="https://github.com/vojtapl/libfprint"
+arch=(x86_64)
+license=(LGPL-2.1-or-later)
+depends=(glib2 libgusb libgudev nss openssl pixman systemd-libs)
+makedepends=(git meson glib2-devel)
+provides=("libfprint=1.94.9" libfprint-2.so)
+conflicts=(libfprint libfprint-git)
+source=("libfprint-${_commit}.tar.gz::https://github.com/vojtapl/libfprint/archive/${_commit}.tar.gz")
+b2sums=('30c4ff3fc2fc1cc737d983715009f11f949b99d4a0faf4ccf71b7d60e6ff12ff2bd0f3dab0f03522758b313ae6b75eb3b57b5276a9e2d178a31b11390554b37d')
+
+build() {
+  arch-meson "libfprint-${_commit}" build \
+    -D drivers=all \
+    -D doc=false \
+    -D introspection=false \
+    -D gtk-examples=false \
+    -D installed-tests=false
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+}
